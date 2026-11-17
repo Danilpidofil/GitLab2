@@ -1,8 +1,7 @@
-﻿using GitLab2.Models;
-using GitLab2.Services;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using GitLab2.Models;
 
 namespace GitLab2.Services
 {
@@ -12,7 +11,8 @@ namespace GitLab2.Services
         private readonly Random random = new Random();
 
         public Player Player { get; } = new Player();
-        public Enemy CurrentEnemy { get; private set; }
+        public Enemy? CurrentEnemy { get; private set; }
+        public int Wave { get; private set; } = 0;
 
         public GameSession(EnemyTemplateList templateList)
         {
@@ -29,7 +29,6 @@ namespace GitLab2.Services
             double total = templates.Sum(t => t.SpawnChance);
             if (total <= 0)
             {
-                // если все нули — поровну
                 double eq = 1.0 / templates.Count;
                 foreach (var t in templates) t.SpawnChance = eq;
             }
@@ -55,15 +54,18 @@ namespace GitLab2.Services
                 }
             }
 
-            CurrentEnemy = new Enemy(chosen);
+            CurrentEnemy = new Enemy(chosen, Wave);
         }
 
         public bool ClickEnemy()
         {
+            if (CurrentEnemy == null) return false;
+
             bool killed = CurrentEnemy.TakeDamage(Player.Damage);
             if (killed)
             {
                 Player.AddGold(CurrentEnemy.GoldReward);
+                Wave++;
                 SpawnNext();
             }
             return killed;

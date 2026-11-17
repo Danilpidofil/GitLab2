@@ -1,7 +1,4 @@
-﻿using GitLab2.Models;
-using System;
-
-namespace GitLab2.Models
+﻿namespace GitLab2.Models
 {
     public class Player
     {
@@ -12,6 +9,8 @@ namespace GitLab2.Models
 
         private const double DamageModifier = 1.2;
         private const double CostModifier = 1.2;
+
+        public double GoldBonusMultiplier => 1.0 + 0.05 * (UpgradeLevel - 1);
 
         public bool TryUpgrade()
         {
@@ -28,7 +27,7 @@ namespace GitLab2.Models
 
         public void AddGold(BigNumber amount)
         {
-            Gold += amount;
+            Gold += amount * GoldBonusMultiplier;
         }
     }
 }

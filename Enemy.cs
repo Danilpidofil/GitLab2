@@ -1,6 +1,4 @@
-﻿using GitLab2.Models;
-
-namespace GitLab2.Models
+﻿namespace GitLab2.Models
 {
     public class Enemy
     {
@@ -10,18 +8,17 @@ namespace GitLab2.Models
         public BigNumber GoldReward { get; private set; }
         public string IconFullPath { get; private set; }
 
-        public Enemy(EnemyTemplate template)
+        public Enemy(EnemyTemplate template, int wave)
         {
             Name = template.Name;
             IconFullPath = template.IconFullPath;
 
-            // Масштабирование по модификаторам
-            MaxHealth = new BigNumber(template.BaseHealth.ToString())
-                        * template.HealthModifier;
+            var healthScale = template.HealthModifier * (1 + 0.1 * wave);
+            MaxHealth = new BigNumber(template.BaseHealth.ToString()) * healthScale;
             CurrentHealth = MaxHealth;
 
-            GoldReward = new BigNumber(template.BaseGold.ToString())
-                         * template.GoldModifier;
+            var goldScale = template.GoldModifier * (1 + 0.05 * wave);
+            GoldReward = new BigNumber(template.BaseGold.ToString()) * goldScale;
         }
 
         public bool TakeDamage(BigNumber damage)

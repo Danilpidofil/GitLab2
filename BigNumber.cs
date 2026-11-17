@@ -6,24 +6,19 @@ namespace GitLab2.Models
     public sealed class BigNumber : IComparable<BigNumber>
     {
         private const int Base = 1000;
-        private readonly int[] number; // младший блок — индекс 0
+        private readonly int[] number;
 
         public BigNumber(string value)
         {
-            if (string.IsNullOrWhiteSpace(value))
-                value = "0";
-
+            if (string.IsNullOrWhiteSpace(value)) value = "0";
             value = value.Trim();
-            // Убираем всё, кроме цифр (например, запятые-разделители)
             var digits = new StringBuilder();
             foreach (var c in value)
                 if (char.IsDigit(c)) digits.Append(c);
-
             if (digits.Length == 0) digits.Append('0');
 
-            // Разбиваем справа налево на блоки по 3 цифры
             int len = digits.Length;
-            int blocksCount = (len + Base.ToString().Length - 1) / 3;
+            int blocksCount = (len + 2) / 3;
             var blocks = new int[blocksCount];
 
             int pos = len;
@@ -42,8 +37,6 @@ namespace GitLab2.Models
         {
             number = TrimLeadingZeros(blocks);
         }
-
-        // ---------------- Приватные арифметические методы ----------------
 
         private BigNumber Add(BigNumber other)
         {
@@ -66,7 +59,8 @@ namespace GitLab2.Models
 
         private BigNumber Subtract(BigNumber other)
         {
-            if (this < other) throw new InvalidOperationException("Отрицательный результат не поддерживается");
+            if (this < other)
+                throw new InvalidOperationException("Отрицательный результат не поддерживается");
 
             var result = new int[number.Length];
             int borrow = 0;
@@ -75,11 +69,7 @@ namespace GitLab2.Models
             {
                 int a = number[i] - borrow;
                 int b = i < other.number.Length ? other.number[i] : 0;
-                if (a < b)
-                {
-                    a += Base;
-                    borrow = 1;
-                }
+                if (a < b) { a += Base; borrow = 1; }
                 else borrow = 0;
                 result[i] = a - b;
             }
@@ -123,8 +113,6 @@ namespace GitLab2.Models
             return new BigNumber(result);
         }
 
-        // ---------------- Публичные операторы ----------------
-
         public static BigNumber operator +(BigNumber a, BigNumber b) => a.Add(b);
         public static BigNumber operator -(BigNumber a, BigNumber b) => a.Subtract(b);
         public static BigNumber operator *(BigNumber a, BigNumber b) => a.Multiply(b);
@@ -132,7 +120,6 @@ namespace GitLab2.Models
 
         public static BigNumber operator *(BigNumber a, double multiplier)
         {
-            // Умножение на дробное: умножаем на 100, потом делим на 100 — сохраняем 2 знака
             var scaled = (int)Math.Round(multiplier * 100);
             return (a * new BigNumber(scaled.ToString())) / 100;
         }
@@ -144,7 +131,7 @@ namespace GitLab2.Models
         public static bool operator ==(BigNumber a, BigNumber b) => a.CompareTo(b) == 0;
         public static bool operator !=(BigNumber a, BigNumber b) => a.CompareTo(b) != 0;
 
-        public int CompareTo(BigNumber other)
+        public int CompareTo(BigNumber? other)
         {
             if (other is null) return 1;
             if (number.Length != other.number.Length)
@@ -158,7 +145,7 @@ namespace GitLab2.Models
             return 0;
         }
 
-        public override bool Equals(object obj) =>
+        public override bool Equals(object? obj) =>
             obj is BigNumber bn && this == bn;
 
         public override int GetHashCode()
@@ -167,8 +154,6 @@ namespace GitLab2.Models
             foreach (var b in number) hash = hash * 31 + b;
             return hash;
         }
-
-        // ---------------- Утилиты ----------------
 
         private static int[] TrimLeadingZeros(int[] arr)
         {
